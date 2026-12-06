@@ -11,6 +11,45 @@ SEMANTIC_COLORS = {
     "noise": [0.0, 0.0, 0.0],       # black
 }
 
+SEMANTIC_LABEL_IDS = {
+    name: i
+    for i, name in enumerate(("floor", "ceiling", "wall", "furniture", "unknown", "noise"))
+}
+SEMANTIC_COLOR_TOLERANCE = 0.02
+
+
+def decode_semantic_colors(colors, tol=SEMANTIC_COLOR_TOLERANCE):
+    """Map RGB colors to the nearest semantic label ID.
+
+    Accepts float colors in [0, 1] or byte colors in [0, 255].
+    """
+    values = np.asarray(colors, dtype=np.float64)
+    if values.size == 0:
+        return np.zeros(0, dtype=np.uint8)
+    if values.ndim != 2 or values.shape[1] != 3:
+        raise ValueError(f"Expected colors with shape (N, 3), got {values.shape}")
+
+    # PLY files often store colors as bytes, so 0.5 may read back as 0.50196.
+    if values.max() > 1.0:
+        values = values / 255.0
+
+    palette = np.zeros((len(SEMANTIC_LABEL_IDS), 3), dtype=np.float64)
+    for name, label_id in SEMANTIC_LABEL_IDS.items():
+        palette[label_id] = SEMANTIC_COLORS[name]
+
+    distances = np.linalg.norm(values[:, None, :] - palette[None, :, :], axis=2)
+    label_ids = np.argmin(distances, axis=1)
+    nearest = distances[np.arange(len(values)), label_ids]
+    bad = np.flatnonzero(nearest > tol)
+    if bad.size:
+        idx = int(bad[0])
+        raise ValueError(
+            f"Color at index {idx} {values[idx].tolist()} does not match any semantic color "
+            f"(nearest distance {nearest[idx]:.4f} exceeds tol {tol})"
+        )
+
+    return label_ids.astype(np.uint8)
+
 
 def color_planes_only(pcd, plane_segments, plane_labels):
     colors = np.full((len(pcd.points), 3), SEMANTIC_COLORS["unknown"], dtype=float)

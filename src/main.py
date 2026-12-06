@@ -1,5 +1,6 @@
 import argparse
 import csv
+import json
 import os
 from pathlib import Path
 
@@ -20,7 +21,15 @@ from segment import (
     filter_small_clusters,
     get_cluster_indices,
 )
-from visualize import color_full_scene, color_planes_only, color_residual_clusters
+from visualize import (
+    SEMANTIC_COLOR_TOLERANCE,
+    SEMANTIC_COLORS,
+    SEMANTIC_LABEL_IDS,
+    color_full_scene,
+    color_planes_only,
+    color_residual_clusters,
+    decode_semantic_colors,
+)
 
 
 def print_scene_stats(points, title="Scene Stats"):
@@ -154,6 +163,8 @@ def build_scene_paths(scene_output_dir):
         "planes_only": os.path.join(scene_output_dir, "planes_only.ply"),
         "residual_clustered": os.path.join(scene_output_dir, "residual_clustered.ply"),
         "semantic": os.path.join(scene_output_dir, "semantic_labeled.ply"),
+        "label_ids": os.path.join(scene_output_dir, "semantic_label_ids.npy"),
+        "label_map": os.path.join(scene_output_dir, "label_map.json"),
         "cluster_log": os.path.join(scene_output_dir, "cluster_decisions.csv"),
     }
 
@@ -267,6 +278,24 @@ def process_scene(scene_path, visualize=False):
         residual_labels,
         residual_dbscan_labels,
     )
+
+    # Decode the in-memory colors used for the PLY export to avoid byte-rounding drift.
+    label_ids = decode_semantic_colors(
+        np.asarray(full_semantic.colors), tol=SEMANTIC_COLOR_TOLERANCE
+    )
+    np.save(paths["label_ids"], label_ids)
+    print(f"Saved semantic label IDs to {paths['label_ids']}")
+
+    label_map = {
+        "id_to_name": {str(label_id): name for name, label_id in SEMANTIC_LABEL_IDS.items()},
+        "name_to_id": dict(SEMANTIC_LABEL_IDS),
+        "colors": {name: list(color) for name, color in SEMANTIC_COLORS.items()},
+        "tolerance": SEMANTIC_COLOR_TOLERANCE,
+    }
+    with open(paths["label_map"], "w", encoding="utf-8") as handle:
+        json.dump(label_map, handle, indent=2)
+    print(f"Saved label map to {paths['label_map']}")
+
     o3d.io.write_point_cloud(paths["semantic"], full_semantic)
     print(f"Saved final semantic labeled cloud to {paths['semantic']}")
 
@@ -280,6 +309,8 @@ def process_scene(scene_path, visualize=False):
         "furniture_clusters": sum(1 for label in residual_labels.values() if label == "furniture"),
         "unknown_clusters": sum(1 for label in residual_labels.values() if label == "unknown"),
         "noise_points": int(np.sum(residual_dbscan_labels == -1)),
+        "label_ids_file": paths["label_ids"],
+        "label_map_file": paths["label_map"],
         "output_dir": scene_output_dir,
     }
 

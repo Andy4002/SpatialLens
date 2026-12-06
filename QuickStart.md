@@ -205,6 +205,45 @@ python EXTRA/generate_top_down_map.py --scene data/SampleRoomScan.ply --no-show
 python EXTRA/interactive_viewer.py --input outputs/SampleRoomScan/semantic_labeled.ply
 ```
 
+## Evaluation
+
+Quantitative results compare saved predictions with labels painted on the **saved preprocessed**
+cloud, so point ordering must match `outputs/<scene>/preprocessed.ply`. Work from the repo root
+with the venv active:
+
+```bash
+# 1. Preprocess every scene (writes outputs/<scene>/preprocessed.ply)
+python src/main.py --scene data/SampleRoomScan.ply --no-visualize
+python src/main.py --scene data/SampleRoomScan2.ply --no-visualize
+
+# 2. Create a small deterministic canvas for manual painting
+python src/annotate_labels.py --scene SampleRoomScan --make-canvas --canvas-voxel 0.12
+
+# 3. Paint labels in the GUI (CTRL + left-click; save often)
+python EXTRA/interactive_viewer.py --input annotations/SampleRoomScan_canvas.ply \
+    --labels-out annotations/SampleRoomScan_paint.json
+
+# 4. Propagate canvas labels to the full cloud and write QA
+python src/annotate_labels.py --scene SampleRoomScan --propagate --holdout 0.2
+
+# 5. Evaluate every annotated scene against SpatialLens and the baselines
+python src/evaluate.py --all --systems spatiallens floor_only whole_dbscan --out results
+```
+
+The painting step requires a GUI-capable desktop/display (no video capture is involved);
+on a headless machine, export the canvas headlessly and paint with CloudCompare or MeshLab
+using the same JSON schema. Scenes with no `annotations/<scene>_labels.npy` are skipped with a
+warning instead of failing the run, so partial annotation work is safe. `--write-readme` replaces
+only the section between the `EVAL_RESULTS_START` / `EVAL_RESULTS_END` markers in `README.md`;
+`--dry-run` prints that replacement (and the planned work) without writing any files:
+
+```bash
+python src/evaluate.py --all --write-readme
+python src/evaluate.py --all --dry-run
+```
+
+See `EVAL.md` for the frozen protocol, ignore policy and held-out-scene rules.
+
 ## Output artifacts
 
 | File | Description |

@@ -1,0 +1,67 @@
+{
+  "protocol_version": "1.0",
+  "frozen": true,
+  "annotator": "Ayush Anand Dongare",
+  "date": "2026-12-05",
+  "annotation_space": "outputs/<scene>/preprocessed.ply (exact point ordering used by predictions)",
+  "ignore_codes": [4, 5],
+  "metric_classes": [0, 1, 2, 3],
+  "code_map": {
+    "floor": 0,
+    "ceiling": 1,
+    "wall": 2,
+    "furniture": 3,
+    "unknown": 4,
+    "noise": 5
+  },
+  "scenes": [
+    {
+      "name": "SampleRoomScan",
+      "raw_path": "data/SampleRoomScan.ply",
+      "preprocessed_path": "outputs/SampleRoomScan/preprocessed.ply",
+      "source": "third-party (see SOURCES.md)",
+      "held_out": false,
+      "annotation_status": "pending",
+      "per_class_counts": {
+        "floor": null,
+        "ceiling": null,
+        "wall": null,
+        "furniture": null,
+        "unknown": null,
+        "noise": null
+      }
+    },
+    {
+      "name": "SampleRoomScan2",
+      "raw_path": "data/SampleRoomScan2.ply",
+      "preprocessed_path": "outputs/SampleRoomScan2/preprocessed.ply",
+      "source": "third-party (see SOURCES.md)",
+      "held_out": false,
+      "annotation_status": "pending",
+      "per_class_counts": {
+        "floor": null,
+        "ceiling": null,
+        "wall": null,
+        "furniture": null,
+        "unknown": null,
+        "noise": null
+      }
+    },
+    {
+      "name": "SyntheticRoom",
+      "raw_path": "data/SyntheticRoom.ply",
+      "preprocessed_path": "outputs/SyntheticRoom/preprocessed.ply",
+      "source": "repo-generated (see SOURCES.md)",
+      "held_out": true,
+      "annotation_status": "pending",
+      "per_class_counts": {
+        "floor": null,
+        "ceiling": null,
+        "wall": null,
+        "furniture": null,
+        "unknown": null,
+        "noise": null
+      }
+    }
+  ]
+}

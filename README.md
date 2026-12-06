@@ -148,6 +148,41 @@ Two example scans are included in `data/`:
 
 Both are third-party sample assets used here for demonstration; check their licenses before reusing them elsewhere.
 
+<!-- EVAL_RESULTS_START -->
+## Evaluation
+
+Protocol: 3–5 small indoor scans, manually labeled on the saved preprocessed point cloud.
+We report point-level IoU for `floor`, `ceiling`, `wall`, and `furniture`; GT `unknown` and
+`noise` points are treated as ignore regions. Baselines use only the point cloud and
+`src/config.py` — no ground truth.
+
+Status: evaluation code is implemented; manual painting and measured results are pending. Every number in the table stays `TBD` until `src/evaluate.py` is run with real labels.
+
+| Scene | System | mIoU (4) | floor | ceiling | wall | furniture | mIoU (6) | OA | valid pts |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| SampleRoomScan | SpatialLens | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| SampleRoomScan | Whole-cloud DBSCAN | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| SampleRoomScan | Floor only | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| SampleRoomScan2 | SpatialLens | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| SampleRoomScan2 | Whole-cloud DBSCAN | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| SampleRoomScan2 | Floor only | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| SyntheticRoom | SpatialLens | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| SyntheticRoom | Whole-cloud DBSCAN | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| SyntheticRoom | Floor only | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| MEAN (held-out scenes) | SpatialLens | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| MEAN (held-out scenes) | Whole-cloud DBSCAN | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| MEAN (held-out scenes) | Floor only | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+
+Reproduce: `python src/evaluate.py --all --systems spatiallens floor_only whole_dbscan --out results`
+
+Limitations: small manually labeled set; thresholds were tuned on the first two scans,
+so the held-out rows are the least optimistic estimate; RANSAC is stochastic in Open3D;
+labels were painted on a downsampled canvas and propagated to the full cloud. GT `unknown`
+and `noise` are ignored as regions (codes 4/5), while predicting those codes on valid GT
+still counts as an error. Always read mIoU together with `valid pts` and per-class support.
+RANSAC stochasticity caveat: Open3D's `segment_plane` has no exposed fixed seed, so re-runs can vary; evaluation is performed on one saved preprocessed cloud per scene.
+<!-- EVAL_RESULTS_END -->
+
 ## Roadmap
 
 - Additional semantic classes (e.g. chairs, tables, shelving) via refined geometric rules

@@ -1,0 +1,17 @@
+{
+  "source_point_cloud": "/home/andy/Documents/ERIC_Assignment/SpatialLens/annotations/SampleRoomScan2_canvas.ply",
+  "labels_output": "/home/andy/Documents/ERIC_Assignment/SpatialLens/annotations/SampleRoomScan2_paint.json",
+  "brush_radius": 0.13500000536441803,
+  "point_count": 4012,
+  "annotated_points": 6,
+  "labels": {
+    "floor": [
+      821,
+      1368,
+      2077,
+      2078,
+      2083,
+      2084
+    ]
+  }
+}

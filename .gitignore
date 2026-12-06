@@ -1,0 +1,30 @@
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Regenerated pipeline artifacts
+outputs/
+outputs_debug/
+
+# Regenerated evaluation reports
+results/
+
+# Scratch output from EXTRA/interactive_viewer.py
+EXTRA/manual_labels.json
+EXTRA/manual_labels.ply
+
+# Editor and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,32 @@
+{
+  "scene": "SampleRoomScan2",
+  "annotation_protocol_version": "1.0",
+  "seed": 42,
+  "holdout_fraction": 0.2,
+  "canvas_point_count": 4012,
+  "painted_count": 6,
+  "training_count": 5,
+  "holdout_count": 1,
+  "holdout_accuracy": 1.0,
+  "painted_per_class": {
+    "floor": 6,
+    "ceiling": 0,
+    "wall": 0,
+    "furniture": 0,
+    "unknown": 0,
+    "noise": 0
+  },
+  "propagated_counts": {
+    "floor": 37300,
+    "ceiling": 0,
+    "wall": 0,
+    "furniture": 0,
+    "unknown": 4006,
+    "noise": 0
+  },
+  "warnings": [
+    "Metric class 'ceiling' has only 0 propagated points (<100)",
+    "Metric class 'wall' has only 0 propagated points (<100)",
+    "Metric class 'furniture' has only 0 propagated points (<100)"
+  ]
+}
